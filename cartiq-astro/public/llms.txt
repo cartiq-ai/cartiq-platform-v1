@@ -1,0 +1,38 @@
+# CartIQ — LLM-readable site map
+# This file helps AI agents understand the site structure and discover content.
+# See: https://llmstxt.org/
+
+## General Information
+- Site: CartIQ - AI-Powered Shopping Search
+- URL: https://cartiq.ai
+- Contact: support@cartiq.ai
+- API: https://cartiq.ai/mcp/sse (MCP server for AI agents)
+- API Docs: https://cartiq.ai/docs/mcp
+
+## Core Pages
+- Home: https://cartiq.ai/
+- Search: https://cartiq.ai/search
+- Login: https://cartiq.ai/login
+- Guides: https://cartiq.ai/guides/
+
+## Products
+Products are listed under /products/{slug}. Each has name, price, brand, rating, reviews, description, and availability.
+
+## Categories
+Products are organized into categories under /categories/{slug}.
+
+## Search Landing Pages
+Public search results are available under /s/{slug} (user-generated searches).
+
+## Buying Guides
+AI-generated buying guides at /guides/{slug} covering various product categories.
+
+## For AI Agents
+CartIQ exposes an MCP (Model Context Protocol) server at https://cartiq.ai/mcp/sse.
+Generate an API token from your dashboard and connect using these tools:
+- search_products - Search products with filters
+- get_product / get_product_by_slug - Product details
+- list_categories / get_category - Browse categories
+- get_recommendations - Top-rated products
+- manage_domain / get_crawl_status - Crawler management (admin)
+- generate_seo_landing / generate_sitemap - SEO tools (admin)

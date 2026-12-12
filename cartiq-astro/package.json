@@ -1,0 +1,35 @@
+{
+  "name": "cartiq-astro",
+  "version": "1.0.0",
+  "description": "CartIQ Astro + Vue.js Frontend",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "type-check": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@astrojs/node": "^9.2.0",
+    "@astrojs/sitemap": "^3.4.0",
+    "@astrojs/tailwind": "^6.0.2",
+    "@astrojs/vue": "^5.0.12",
+    "@headlessui/vue": "^1.7.16",
+    "@heroicons/vue": "^2.0.18",
+    "@vueuse/core": "^10.5.0",
+    "astro": "^5.7.12",
+    "axios": "^1.5.1",
+    "pinia": "^2.1.7",
+    "vue": "^3.3.8",
+    "vue-router": "^4.2.5"
+  },
+  "devDependencies": {
+    "@types/node": "^20.8.10",
+    "autoprefixer": "^10.4.16",
+    "postcss": "^8.4.31",
+    "tailwindcss": "^3.3.5",
+    "typescript": "~5.2.2",
+    "vue-tsc": "^1.8.22"
+  }
+}

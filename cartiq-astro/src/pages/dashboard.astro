@@ -1,0 +1,108 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import MCPConnectPanel from '@/components/dashboard/MCPConnectPanel.vue';
+
+export const prerender = false;
+
+const API_URL = import.meta.env.API_URL || 'http://localhost:8000';
+
+let tasks: any[] = [];
+if (Astro.locals.token) {
+  try {
+    const res = await fetch(`${API_URL}/v1/tasks`, {
+      headers: { Authorization: `Bearer ${Astro.locals.token}` },
+    });
+    if (res.ok) {
+      const data = await res.json();
+      tasks = data.data || data.items || data || [];
+    }
+  } catch {}
+}
+---
+
+<BaseLayout title="Dashboard - CartIQ" description="Your CartIQ dashboard with recent activity and quick actions.">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-2xl font-bold text-gray-900 mb-8">
+      Welcome back{Astro.locals.user ? `, ${Astro.locals.user.name}` : ''}!
+    </h1>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+      <a href="/search" class="card p-6 hover:shadow-md transition-shadow">
+        <div class="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+        <h3 class="font-semibold text-gray-900 mb-1">Start New Search</h3>
+        <p class="text-sm text-gray-600">Search for products across the web.</p>
+      </a>
+
+      <a href="/tasks" class="card p-6 hover:shadow-md transition-shadow">
+        <div class="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+        </div>
+        <h3 class="font-semibold text-gray-900 mb-1">View Tasks</h3>
+        <p class="text-sm text-gray-600">Monitor your search tasks and progress.</p>
+      </a>
+
+      <a href="/profile" class="card p-6 hover:shadow-md transition-shadow">
+        <div class="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 007 7H5a7 7 0 007-7z" />
+          </svg>
+        </div>
+        <h3 class="font-semibold text-gray-900 mb-1">Manage Profile</h3>
+        <p class="text-sm text-gray-600">View and update your account settings.</p>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+      <div class="card p-4 text-center">
+        <p class="text-2xl font-bold text-primary-600">{tasks.length}</p>
+        <p class="text-xs text-gray-500 mt-1">Total Searches</p>
+      </div>
+      <div class="card p-4 text-center">
+        <p class="text-2xl font-bold text-yellow-500">{tasks.filter((t: any) => t.status === 'running' || t.status === 'pending').length}</p>
+        <p class="text-xs text-gray-500 mt-1">Active Tasks</p>
+      </div>
+      <div class="card p-4 text-center">
+        <p class="text-2xl font-bold text-green-600">{tasks.filter((t: any) => t.status === 'completed').length}</p>
+        <p class="text-xs text-gray-500 mt-1">Completed</p>
+      </div>
+      <div class="card p-4 text-center">
+        <p class="text-2xl font-bold text-gray-600">{tasks.filter((t: any) => t.status === 'failed').length}</p>
+        <p class="text-xs text-gray-500 mt-1">Failed</p>
+      </div>
+    </div>
+
+    <MCPConnectPanel client:load />
+
+    <div class="card p-6">
+      <h3 class="font-semibold text-gray-900 mb-4">Recent Activity</h3>
+      {tasks.length === 0 ? (
+        <p class="text-gray-500 text-center py-8">No tasks yet. <a href="/search" class="text-primary-600">Start a search</a> to get going!</p>
+      ) : (
+        <div class="space-y-3">
+          {tasks.slice(0, 10).map((task: any) => (
+            <div class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
+              <div>
+                <p class="text-sm font-medium text-gray-900">{task.id?.slice(0, 8) || 'Unknown'}</p>
+                <p class="text-xs text-gray-500">{task.created_at ? new Date(task.created_at).toLocaleString() : ''}</p>
+              </div>
+              <span class={`text-xs px-2 py-1 rounded-full ${
+                task.status === 'completed' ? 'bg-green-100 text-green-700' :
+                task.status === 'failed' ? 'bg-red-100 text-red-700' :
+                task.status === 'running' ? 'bg-blue-100 text-blue-700' :
+                'bg-gray-100 text-gray-600'
+              }`}>
+                {task.status || 'unknown'}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-b from-white to-gray-50">
+    <div class="max-w-6xl mx-auto px-4 py-12">
+        <!-- User Profile Header -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 mb-8">
+            <div class="flex items-center gap-6">
+                <div class="w-24 h-24 rounded-full bg-[var(--primary)] bg-opacity-10 flex items-center justify-center">
+                    {% if user.avatar_url %}
+                    <img src="{{ user.avatar_url }}" alt="{{ user.name }}" class="w-24 h-24 rounded-full object-cover">
+                    {% else %}
+                    <span class="text-4xl text-[var(--primary)]">{{ user.name[0] }}</span>
+                    {% endif %}
+                </div>
+                <div>
+                    <h1 class="text-3xl font-bold mb-2">{{ user.name }}</h1>
+                    <p class="text-gray-600">{{ user.bio }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Activity Tabs -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden mb-8">
+            <div class="border-b border-gray-200">
+                <nav class="flex -mb-px">
+                    <button class="px-6 py-4 border-b-2 border-[var(--primary)] text-[var(--primary)] font-medium">
+                        Activity
+                    </button>
+                    <button class="px-6 py-4 text-gray-500 hover:text-gray-700 font-medium">
+                        Reviews
+                    </button>
+                    <button class="px-6 py-4 text-gray-500 hover:text-gray-700 font-medium">
+                        Lists
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Activity Feed -->
+            <div class="p-6">
+                <div class="space-y-6">
+                    {% for activity in user_activities %}
+                    <div class="flex gap-4">
+                        <div class="w-10 h-10 rounded-full bg-[var(--primary)] bg-opacity-10 flex items-center justify-center flex-shrink-0">
+                            {% if activity.type == 'review' %}
+                            <svg class="w-5 h-5 text-[var(--primary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+                            </svg>
+                            {% elif activity.type == 'list' %}
+                            <svg class="w-5 h-5 text-[var(--primary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                            </svg>
+                            {% endif %}
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-gray-600">{{ activity.description }}</p>
+                            <p class="text-sm text-gray-500 mt-1">{{ activity.timestamp }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- User Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-lg font-semibold mb-2">Reviews</h3>
+                <p class="text-3xl font-bold text-[var(--primary)]">{{ user.review_count }}</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-lg font-semibold mb-2">Lists</h3>
+                <p class="text-3xl font-bold text-[var(--primary)]">{{ user.list_count }}</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-lg font-semibold mb-2">Helpful Votes</h3>
+                <p class="text-3xl font-bold text-[var(--primary)]">{{ user.helpful_votes }}</p>
+            </div>
+        </div>
+
+        <!-- Recent Reviews -->
+        {% if user.recent_reviews %}
+        <div class="bg-white rounded-2xl shadow-xl p-8">
+            <h2 class="text-2xl font-semibold mb-6">Recent Reviews</h2>
+            <div class="space-y-6">
+                {% for review in user.recent_reviews %}
+                <div class="border-b border-gray-200 pb-6 last:border-0 last:pb-0">
+                    <div class="flex items-center gap-4 mb-4">
+                        <a href="/{{ review.product.slug }}/p/{{ review.product.virtual_id }}" 
+                           class="w-16 h-16 rounded-lg overflow-hidden">
+                            <img src="{{ review.product.image_url }}" alt="{{ review.product.name }}" 
+                                 class="w-full h-full object-cover">
+                        </a>
+                        <div>
+                            <a href="/{{ review.product.slug }}/p/{{ review.product.virtual_id }}" 
+                               class="font-medium hover:text-[var(--primary)] transition-colors">
+                                {{ review.product.name }}
+                            </a>
+                            <div class="flex items-center gap-1 text-yellow-400">
+                                {% for i in range(review.rating) %}
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                </svg>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-600">{{ review.content }}</p>
+                    <p class="text-sm text-gray-500 mt-2">{{ review.timestamp }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %} 

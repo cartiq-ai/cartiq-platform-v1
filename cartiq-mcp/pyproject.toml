@@ -1,0 +1,22 @@
+[tool.poetry]
+name = "cartiq-mcp"
+version = "0.1.0"
+description = "CartIQ MCP server — exposes e-commerce search and discovery tools to AI agents"
+authors = ["CartIQ <oss@cartiq.net>"]
+readme = "README.md"
+packages = [{include = "cartiq_mcp"}]
+
+[tool.poetry.dependencies]
+python = "^3.12"
+mcp = "^1.27.1"
+cartiq-core = {path = "../cartiq-core", develop = true}
+httpx = "^0.28.1"
+python-dotenv = "^1.1.0"
+
+[tool.poetry.group.dev.dependencies]
+black = "^25.1.0"
+flake8 = "^7.2.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

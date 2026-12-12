@@ -1,0 +1,22 @@
+[tool.poetry]
+name = "cartiq-agent"
+version = "0.1.0"
+description = "CartIQ Agent — Claude Agent SDK orchestration with MCP tools and skills"
+authors = ["CartIQ <oss@cartiq.net>"]
+readme = "README.md"
+packages = [{include = "cartiq_agent"}]
+
+[tool.poetry.dependencies]
+python = "^3.12"
+claude-agent-sdk = "^0.2.87"
+cartiq-core = {path = "../cartiq-core", develop = true}
+httpx = "^0.28.1"
+python-dotenv = "^1.1.0"
+
+[tool.poetry.group.dev.dependencies]
+black = "^25.1.0"
+flake8 = "^7.2.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

@@ -1,0 +1,63 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Sign In - CartIQ" description="Sign in to CartIQ with a magic link. No password required.">
+  <div class="max-w-md mx-auto px-4 py-16">
+    <div class="card p-8">
+      <h1 class="text-2xl font-bold text-gray-900 mb-2">Sign in to CartIQ</h1>
+      <p class="text-gray-600 mb-6">Enter your email and we'll send you a magic link.</p>
+
+      <form id="login-form" action="/api/auth/login" method="post" class="space-y-4">
+        <div>
+          <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email address</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            required
+            class="input-field"
+            placeholder="you@example.com"
+          />
+        </div>
+        <button type="submit" class="btn-primary w-full" id="submit-btn">Send Magic Link</button>
+      </form>
+
+      <div id="message-area" class="mt-4 hidden"></div>
+
+      <p class="mt-6 text-center text-sm text-gray-500">
+        <a href="/" class="text-primary-600 hover:text-primary-700">&larr; Back to home</a>
+      </p>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { useAuthStore } from '@/stores/auth';
+  import { pinia } from '@/pages/_app';
+
+  const form = document.getElementById('login-form') as HTMLFormElement;
+  const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement;
+  const messageArea = document.getElementById('message-area') as HTMLDivElement;
+  const auth = useAuthStore(pinia);
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = (document.getElementById('email') as HTMLInputElement).value;
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending...';
+
+    const success = await auth.sendMagicLink(email);
+
+    messageArea.classList.remove('hidden');
+    if (success) {
+      messageArea.innerHTML = '<div class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg">Magic link sent! Check your email.</div>';
+    } else {
+      messageArea.innerHTML = `<div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">${auth.error || 'Failed to send magic link'}</div>`;
+    }
+
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Send Magic Link';
+  });
+</script>

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-b from-white to-gray-50">
+    <div class="max-w-6xl mx-auto px-4 py-12">
+        <!-- Product Details -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 p-8">
+                <!-- Product Images -->
+                <div class="space-y-4">
+                    <img src="{{ product.image_url }}" alt="{{ product.name }}" 
+                         class="w-full h-96 object-cover rounded-xl shadow-lg">
+                    {% if product.gallery %}
+                    <div class="grid grid-cols-4 gap-4">
+                        {% for image in product.gallery %}
+                        <img src="{{ image }}" alt="{{ product.name }}" 
+                             class="w-full h-24 object-cover rounded-lg cursor-pointer hover:opacity-75 transition-opacity">
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Product Info -->
+                <div class="space-y-6">
+                    <div>
+                        <h1 class="text-3xl font-bold mb-2">{{ product.name }}</h1>
+                        <p class="text-2xl font-bold text-[var(--primary)]">${{ product.price }}</p>
+                    </div>
+
+                    <div class="prose max-w-none">
+                        {{ product.description | safe }}
+                    </div>
+
+                    <!-- Key Features -->
+                    {% if product.features %}
+                    <div>
+                        <h3 class="text-xl font-semibold mb-3">Key Features</h3>
+                        <ul class="space-y-2">
+                            {% for feature in product.features %}
+                            <li class="flex items-start">
+                                <svg class="w-5 h-5 text-[var(--primary)] mr-2 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                </svg>
+                                {{ feature }}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <!-- Specifications -->
+                    {% if product.specifications %}
+                    <div>
+                        <h3 class="text-xl font-semibold mb-3">Specifications</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            {% for key, value in product.specifications.items() %}
+                            <div class="bg-gray-50 p-3 rounded-lg">
+                                <span class="text-gray-600">{{ key }}:</span>
+                                <span class="font-medium">{{ value }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Action Buttons -->
+                    <div class="flex gap-4 pt-4">
+                        <button class="flex-1 px-6 py-3 bg-[var(--primary)] text-white rounded-xl hover:bg-[var(--primary-dark)] transition-colors font-medium">
+                            Add to Cart
+                        </button>
+                        <button class="px-6 py-3 border-2 border-[var(--primary)] text-[var(--primary)] rounded-xl hover:bg-[var(--primary)] hover:text-white transition-colors font-medium">
+                            Save for Later
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Products -->
+        {% if related_products %}
+        <div class="mt-16">
+            <h2 class="text-2xl font-semibold mb-8">You May Also Like</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                {% for related in related_products %}
+                <a href="/{{ related.slug }}/p/{{ related.virtual_id }}" 
+                   class="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1">
+                    <img src="{{ related.image_url }}" alt="{{ related.name }}" 
+                         class="w-full h-48 object-cover rounded-t-xl">
+                    <div class="p-4">
+                        <h3 class="font-medium mb-2">{{ related.name }}</h3>
+                        <p class="text-[var(--primary)] font-bold">${{ related.price }}</p>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %} 

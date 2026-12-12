@@ -1,0 +1,86 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const API_URL = import.meta.env.API_URL || 'http://localhost:8000';
+
+export async function getStaticPaths() {
+  try {
+    const res = await fetch(`${API_URL}/v1/sitemap/dynamic-urls`);
+    if (res.ok) {
+      const data = await res.json();
+      const searches = data.searches || [];
+      return searches.map((s: any) => ({
+        params: { slug: s.slug },
+        props: { search: s },
+      }));
+    }
+  } catch {}
+  return [];
+}
+
+const { search } = Astro.props;
+const title = search?.query ? `${search.query} - Search Results - CartIQ` : 'Search - CartIQ';
+const description = search?.query
+  ? `Browse results for "${search.query}" on CartIQ. ${search.total_products || 0} products found.`
+  : 'Search results on CartIQ.';
+---
+
+<BaseLayout title={title} description={description}>
+  {!search ? (
+    <div class="max-w-4xl mx-auto px-4 py-16 text-center">
+      <h1 class="text-2xl font-bold text-gray-900">No results</h1>
+      <a href="/search" class="text-primary-600 mt-4 inline-block">Start a new search</a>
+    </div>
+  ) : (
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <nav class="text-sm text-gray-500 mb-6">
+        <a href="/" class="hover:text-primary-600">Home</a>
+        <span class="mx-2">/</span>
+        <span class="text-gray-900">Search: {search.query}</span>
+      </nav>
+
+      <h1 class="text-3xl font-bold text-gray-900 mb-2">{search.query}</h1>
+      <p class="text-gray-600 mb-8">{search.total_products || 0} products found</p>
+
+      {search.products && search.products.length > 0 ? (
+        <div class="space-y-4">
+          {search.products.map((product: any) => (
+            <a href={`/products/${product.slug}`} class="card p-4 block hover:shadow-md transition-shadow">
+              <div class="flex gap-4">
+                {product.image_url && (
+                  <img src={product.image_url} alt={product.name} class="w-20 h-20 object-cover rounded-lg flex-shrink-0" />
+                )}
+                <div class="flex-1 min-w-0">
+                  <h3 class="font-medium text-gray-900 truncate">{product.name}</h3>
+                  {product.description && <p class="text-sm text-gray-600 mt-1 line-clamp-2">{product.description}</p>}
+                  <div class="flex items-center gap-4 mt-2">
+                    {product.price && <span class="font-semibold text-primary-600">{product.currency || '$'}{product.price}</span>}
+                    {product.rating && <span class="text-sm text-yellow-600">{product.rating} stars</span>}
+                  </div>
+                </div>
+              </div>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <p class="text-gray-500 text-center py-8">No products found for this search.</p>
+      )}
+    </div>
+  )}
+
+  {search && search.products && search.products.length > 0 && (
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      itemListElement: search.products.map((p: any, i: number) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        item: {
+          '@type': 'Product',
+          name: p.name,
+          url: new URL(`/products/${p.slug}`, Astro.site).toString(),
+        },
+      })),
+    })} />
+  )}
+</BaseLayout>

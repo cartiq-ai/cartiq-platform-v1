@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - cartIQ{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-[var(--primary)]">Settings</h1>
+        <p class="text-[var(--text-light)] mt-2">Manage your preferences and account settings</p>
+    </div>
+
+    {% if request.query_params.get('success') %}
+    <div class="mb-4 p-4 bg-green-100 text-green-700 rounded-lg">
+        Settings updated successfully!
+    </div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Navigation -->
+        <div class="md:col-span-1">
+            <div class="bg-white rounded-lg shadow-sm p-4">
+                <nav class="space-y-2">
+                    <a href="#preferences" class="block px-4 py-2 rounded-lg bg-[var(--primary)] text-white settings-nav" data-section="preferences">
+                        Preferences
+                    </a>
+                    <a href="#notifications" class="block px-4 py-2 rounded-lg hover:bg-gray-100 settings-nav" data-section="notifications">
+                        Notifications
+                    </a>
+                    <a href="#privacy" class="block px-4 py-2 rounded-lg hover:bg-gray-100 settings-nav" data-section="privacy">
+                        Privacy
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Settings Content -->
+        <div class="md:col-span-2">
+            <form method="POST" action="/user/settings" class="bg-white rounded-lg shadow-sm p-6">
+                <!-- Preferences Section -->
+                <section id="preferences" class="mb-8 settings-section">
+                    <h2 class="text-xl font-semibold mb-4">Preferences</h2>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="font-medium">Search History</h3>
+                                <p class="text-sm text-[var(--text-light)]">Save your search history for better recommendations</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" name="save_search_history" class="sr-only peer" {% if user_settings.save_search_history %}checked{% endif %}>
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-[var(--primary)]/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[var(--primary)]"></div>
+                            </label>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="font-medium">Personalized Recommendations</h3>
+                                <p class="text-sm text-[var(--text-light)]">Get recommendations based on your search history</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" name="personalized_recommendations" class="sr-only peer" {% if user_settings.personalized_recommendations %}checked{% endif %}>
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-[var(--primary)]/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[var(--primary)]"></div>
+                            </label>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="font-medium">Dark Mode</h3>
+                                <p class="text-sm text-[var(--text-light)]">Switch between light and dark theme</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" name="dark_mode" class="sr-only peer" {% if user_settings.dark_mode %}checked{% endif %}>
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-[var(--primary)]/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[var(--primary)]"></div>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Notifications Section -->
+                <section id="notifications" class="mb-8 settings-section hidden">
+                    <h2 class="text-xl font-semibold mb-4">Notifications</h2>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="font-medium">Email Notifications</h3>
+                                <p class="text-sm text-[var(--text-light)]">Receive important updates via email</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" name="email_notifications" class="sr-only peer" {% if user_settings.email_notifications %}checked{% endif %}>
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-[var(--primary)]/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[var(--primary)]"></div>
+                            </label>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="font-medium">Push Notifications</h3>
+                                <p class="text-sm text-[var(--text-light)]">Receive real-time updates in your browser</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" name="push_notifications" class="sr-only peer" {% if user_settings.push_notifications %}checked{% endif %}>
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-[var(--primary)]/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[var(--primary)]"></div>
+                            </label>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="font-medium">Marketing Emails</h3>
+                                <p class="text-sm text-[var(--text-light)]">Receive promotional offers and updates</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" name="marketing_emails" class="sr-only peer" {% if user_settings.marketing_emails %}checked{% endif %}>
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-[var(--primary)]/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[var(--primary)]"></div>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Privacy Section -->
+                <section id="privacy" class="mb-8 settings-section hidden">
+                    <h2 class="text-xl font-semibold mb-4">Privacy</h2>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="font-medium">Profile Visibility</h3>
+                                <p class="text-sm text-[var(--text-light)]">Control who can see your profile</p>
+                            </div>
+                            <select name="profile_visibility" class="rounded-lg border-gray-300 focus:border-[var(--primary)] focus:ring-[var(--primary)]">
+                                <option value="private" {% if user_settings.profile_visibility == 'private' %}selected{% endif %}>Private</option>
+                                <option value="public" {% if user_settings.profile_visibility == 'public' %}selected{% endif %}>Public</option>
+                                <option value="connections" {% if user_settings.profile_visibility == 'connections' %}selected{% endif %}>Connections Only</option>
+                            </select>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="font-medium">Data Collection</h3>
+                                <p class="text-sm text-[var(--text-light)]">Allow us to collect usage data to improve our service</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" name="data_collection" class="sr-only peer" {% if user_settings.data_collection %}checked{% endif %}>
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-[var(--primary)]/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[var(--primary)]"></div>
+                            </label>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="font-medium">Analytics Tracking</h3>
+                                <p class="text-sm text-[var(--text-light)]">Allow us to track your usage for analytics</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" name="analytics_tracking" class="sr-only peer" {% if user_settings.analytics_tracking %}checked{% endif %}>
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-[var(--primary)]/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[var(--primary)]"></div>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Save Button -->
+                <div class="flex justify-end">
+                    <button type="submit" class="px-6 py-2 bg-[var(--primary)] text-white rounded-lg hover:bg-[var(--primary-dark)] transition-colors">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const navLinks = document.querySelectorAll('.settings-nav');
+    const sections = document.querySelectorAll('.settings-section');
+
+    // Function to show a specific section and hide others
+    function showSection(sectionId) {
+        sections.forEach(section => {
+            if (section.id === sectionId) {
+                section.classList.remove('hidden');
+            } else {
+                section.classList.add('hidden');
+            }
+        });
+
+        // Update active state of nav links
+        navLinks.forEach(link => {
+            if (link.getAttribute('data-section') === sectionId) {
+                link.classList.add('bg-[var(--primary)]', 'text-white');
+                link.classList.remove('hover:bg-gray-100');
+            } else {
+                link.classList.remove('bg-[var(--primary)]', 'text-white');
+                link.classList.add('hover:bg-gray-100');
+            }
+        });
+    }
+
+    // Add click event listeners to nav links
+    navLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const sectionId = this.getAttribute('data-section');
+            showSection(sectionId);
+        });
+    });
+
+    // Show preferences section by default
+    showSection('preferences');
+});
+</script>
+{% endblock %} 

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .button {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: #4F46E5;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            margin: 20px 0;
+        }
+        .footer {
+            margin-top: 30px;
+            font-size: 12px;
+            color: #666;
+        }
+        .magic-link {
+            background-color: #f3f4f6;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Welcome to CartIQ! 🎉</h2>
+        <p>Thank you for joining CartIQ - your AI-powered shopping assistant that makes finding the perfect products effortless!</p>
+        
+        <p>To get started, please click the button below to verify your email and access your account:</p>
+        
+        <div style="text-align: center;">
+            <a href="{{ magic_link_url }}" class="button">Verify Your Email</a>
+        </div>
+        
+        <p>This link will expire in {{ expires_in }}. If you didn't request this, you can safely ignore this email.</p>
+        
+        <p>With CartIQ, you can:</p>
+        <ul>
+            <li>Find products that perfectly match your specific requirements and preferences</li>
+            <li>Save hours of research with our AI-powered smart matching</li>
+            <li>Get personalized recommendations based on your budget and needs</li>
+            <li>Track your search history and save your favorite items</li>
+            <li>Compare products and make informed purchasing decisions</li>
+        </ul>
+        
+        <p>Simply tell us what you're looking for in natural language, and our AI will understand your requirements, preferences, and constraints to find the best matches for you.</p>
+        
+        <p>If you have any questions or need help getting started, our support team is here to help!</p>
+        
+        <div class="footer">
+            <p>This is an automated message, please do not reply to this email.</p>
+        </div>
+    </div>
+</body>
+</html> 

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-b from-white to-gray-50">
+    <div class="max-w-6xl mx-auto px-4 py-12">
+        <!-- Recommendation Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold mb-4 bg-gradient-to-r from-[var(--primary)] to-[var(--primary-dark)] bg-clip-text text-transparent">
+                Personalized Recommendations
+            </h1>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                Based on your preferences and browsing history
+            </p>
+        </div>
+
+        <!-- Recommendation Categories -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+            {% for category in recommendation_categories %}
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h2 class="text-2xl font-semibold mb-4">{{ category.name }}</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    {% for product in category.products %}
+                    <a href="/{{ product.slug }}/p/{{ product.virtual_id }}" 
+                       class="group">
+                        <div class="bg-gray-50 rounded-xl p-4 transition-all group-hover:shadow-md">
+                            <img src="{{ product.image_url }}" alt="{{ product.name }}" 
+                                 class="w-full h-32 object-cover rounded-lg mb-3">
+                            <h3 class="font-medium text-sm mb-1 group-hover:text-[var(--primary)] transition-colors">
+                                {{ product.name }}
+                            </h3>
+                            <p class="text-[var(--primary)] font-bold">${{ product.price }}</p>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Recently Viewed -->
+        {% if recently_viewed %}
+        <div class="mb-16">
+            <h2 class="text-2xl font-semibold mb-6">Recently Viewed</h2>
+            <div class="grid grid-cols-2 md:grid-cols-6 gap-4">
+                {% for product in recently_viewed %}
+                <a href="/{{ product.slug }}/p/{{ product.virtual_id }}" 
+                   class="group">
+                    <div class="bg-white rounded-xl p-3 shadow-sm hover:shadow-md transition-all">
+                        <img src="{{ product.image_url }}" alt="{{ product.name }}" 
+                             class="w-full h-24 object-cover rounded-lg mb-2">
+                        <h3 class="text-sm font-medium group-hover:text-[var(--primary)] transition-colors">
+                            {{ product.name }}
+                        </h3>
+                        <p class="text-[var(--primary)] font-bold text-sm">${{ product.price }}</p>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Trending Now -->
+        {% if trending_products %}
+        <div>
+            <h2 class="text-2xl font-semibold mb-6">Trending Now</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                {% for product in trending_products %}
+                <a href="/{{ product.slug }}/p/{{ product.virtual_id }}" 
+                   class="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1">
+                    <div class="relative">
+                        <img src="{{ product.image_url }}" alt="{{ product.name }}" 
+                             class="w-full h-48 object-cover rounded-t-xl">
+                        {% if product.trending_rank %}
+                        <div class="absolute top-2 right-2 bg-[var(--primary)] text-white px-2 py-1 rounded-full text-sm">
+                            #{{ product.trending_rank }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-medium mb-2">{{ product.name }}</h3>
+                        <p class="text-[var(--primary)] font-bold">${{ product.price }}</p>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %} 

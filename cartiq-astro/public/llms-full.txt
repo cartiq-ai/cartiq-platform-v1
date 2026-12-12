@@ -1,0 +1,15 @@
+# CartIQ — Full site content for LLM indexing
+# Auto-generated at build time. For AI agents and search crawlers.
+
+## Site Structure
+https://cartiq.ai/ — Smart Shopping Assistant
+https://cartiq.ai/search — AI-powered product search
+https://cartiq.ai/login — Sign in with magic link
+https://cartiq.ai/dashboard — User dashboard (auth required)
+https://cartiq.ai/tasks — Task tracking (auth required)
+https://cartiq.ai/profile — User settings (auth required)
+
+## MCP Server for AI Agents
+URL: https://cartiq.ai/mcp/sse
+Tools: search_products, get_product, get_product_by_slug, list_categories, get_category, get_recommendations, manage_domain, get_crawl_status, generate_seo_landing, generate_sitemap
+Auth: Bearer token (generate from dashboard)

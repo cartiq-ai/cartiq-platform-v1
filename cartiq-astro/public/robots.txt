@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /verify
+Disallow: /login
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /search
+Disallow: /tasks
+Disallow: /profile
+
+Sitemap: https://cartiq.ai/sitemap-index.xml

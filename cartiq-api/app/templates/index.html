@@ -1,0 +1,334 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="min-h-screen bg-gradient-to-b from-white to-gray-50">
+    <div class="max-w-6xl mx-auto px-4 py-12">
+        <!-- Hero Content -->
+        <div class="text-center mb-16">
+            <h1 class="text-6xl font-bold mb-6 bg-gradient-to-r from-[var(--primary)] to-[var(--primary-dark)] bg-clip-text text-transparent">
+                Shopping Made Simple
+            </h1>
+            <p class="text-2xl text-gray-600 mb-8 max-w-3xl mx-auto">
+                No more endless scrolling. Just tell me what you need, and I'll find the perfect products for you.
+            </p>
+            
+            <!-- Search Box -->
+            <div class="max-w-3xl mx-auto mb-16">
+                <form id="searchForm" class="relative">
+                    <textarea id="query" name="query" 
+                        class="w-full h-28 px-6 py-4 border-2 border-gray-200 rounded-2xl focus:outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)] resize-none text-lg shadow-lg transition-all duration-200 placeholder-gray-400"
+                        placeholder="Try: I need a laptop for video editing that's under $1500 and has good battery life..."></textarea>
+                    <div class="absolute right-4 bottom-4 flex items-center gap-3">
+                        <button type="button" id="micButton" class="p-2 text-gray-500 hover:text-[var(--primary)] transition-colors hidden">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+                            </svg>
+                        </button>
+                        <span class="text-sm text-gray-400 hidden md:block">Press Enter to search</span>
+                        <button type="submit" 
+                            class="px-8 py-3 bg-[var(--primary)] text-white rounded-xl hover:bg-[var(--primary-dark)] transition-all transform hover:scale-105 text-base font-medium flex items-center shadow-lg">
+                            <span>Find Products</span>
+                            <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Features Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+            <div class="p-8 bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1">
+                <div class="text-[var(--primary)] text-4xl mb-4">🎯</div>
+                <h3 class="text-xl font-semibold mb-3">Smart Matching</h3>
+                <p class="text-gray-600">Our AI understands your specific requirements and preferences to find the perfect match</p>
+            </div>
+            <div class="p-8 bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1">
+                <div class="text-[var(--primary)] text-4xl mb-4">⚡</div>
+                <h3 class="text-xl font-semibold mb-3">Save Hours</h3>
+                <p class="text-gray-600">Skip endless research and get personalized recommendations in seconds</p>
+            </div>
+            <div class="p-8 bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1">
+                <div class="text-[var(--primary)] text-4xl mb-4">💰</div>
+                <h3 class="text-xl font-semibold mb-3">Best Value</h3>
+                <p class="text-gray-600">Find products that offer the best value for your specific budget and needs</p>
+            </div>
+        </div>
+
+        <!-- Example Searches Section -->
+        <div class="mb-16">
+            <h2 class="text-3xl font-semibold text-center mb-8">See What I Can Find For You</h2>
+            <div id="exampleQueries" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Example queries will be loaded dynamically -->
+            </div>
+        </div>
+
+        <!-- How It Works Section -->
+        <div class="bg-gradient-to-br from-white to-gray-50 rounded-2xl shadow-xl p-12 mb-16">
+            <h2 class="text-3xl font-semibold text-center mb-4">How It Works</h2>
+            <p class="text-gray-600 text-center mb-12 max-w-2xl mx-auto">Three simple steps to find your perfect products</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
+                <!-- Connecting Line -->
+                <div class="hidden md:block absolute top-1/2 left-0 right-0 h-0.5 bg-gradient-to-r from-[var(--primary)] to-[var(--primary-dark)] -translate-y-1/2"></div>
+                
+                <div class="text-center relative z-10">
+                    <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg border-2 border-[var(--primary)]">
+                        <div class="w-16 h-16 bg-[var(--primary)] bg-opacity-10 rounded-full flex items-center justify-center">
+                            <span class="text-2xl font-bold text-[var(--primary)]">1</span>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Describe Your Needs</h3>
+                    <p class="text-gray-600">Tell me what you're looking for in your own words</p>
+                </div>
+
+                <div class="text-center relative z-10">
+                    <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg border-2 border-[var(--primary)]">
+                        <div class="w-16 h-16 bg-[var(--primary)] bg-opacity-10 rounded-full flex items-center justify-center">
+                            <span class="text-2xl font-bold text-[var(--primary)]">2</span>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">AI Analysis</h3>
+                    <p class="text-gray-600">I'll analyze your requirements and preferences</p>
+                </div>
+
+                <div class="text-center relative z-10">
+                    <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg border-2 border-[var(--primary)]">
+                        <div class="w-16 h-16 bg-[var(--primary)] bg-opacity-10 rounded-full flex items-center justify-center">
+                            <span class="text-2xl font-bold text-[var(--primary)]">3</span>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Get Matches</h3>
+                    <p class="text-gray-600">Receive personalized product recommendations</p>
+                </div>
+            </div>
+
+            <!-- Additional Info -->
+            <div class="mt-12 text-center">
+                <p class="text-gray-600 italic">No more endless scrolling or overwhelming choices. Just tell me what you need.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        // Flag to control speech recognition functionality
+        const ENABLE_SPEECH_RECOGNITION = false;
+        
+        let isListening = false;
+        let mediaRecorder = null;
+        let ws = null;
+        const micButton = $('#micButton');
+        
+        // Show loading state
+        function showLoading(message) {
+            const loadingToast = $(`
+                <div class="fixed bottom-4 right-4 bg-blue-100 border-l-4 border-blue-500 text-blue-700 p-4 rounded shadow-lg z-50" role="alert">
+                    <p class="font-bold">Loading</p>
+                    <p>${message}</p>
+                </div>
+            `);
+            $('body').append(loadingToast);
+            return loadingToast;
+        }
+
+        // Show error message
+        function showError(message) {
+            const errorToast = $(`
+                <div class="fixed bottom-4 right-4 bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded shadow-lg z-50" role="alert">
+                    <p class="font-bold">Error</p>
+                    <p>${message}</p>
+                </div>
+            `);
+            $('body').append(errorToast);
+            setTimeout(() => {
+                errorToast.fadeOut(300, function() {
+                    $(this).remove();
+                });
+            }, 5000);
+        }
+
+        // Initialize WebSocket connection
+        function initializeWebSocket() {
+            if (!ENABLE_SPEECH_RECOGNITION) {
+                console.log('Speech recognition is disabled');
+                return;
+            }
+
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws/speech`;
+            
+            ws = new WebSocket(wsUrl);
+            
+            ws.onopen = () => {
+                console.log('WebSocket connection established');
+                micButton.removeClass('hidden');
+            };
+            
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                if (data.type === 'transcription') {
+                    const currentText = $('#query').val();
+                    $('#query').val(currentText + (currentText ? ' ' : '') + data.text);
+                }
+            };
+            
+            ws.onerror = (error) => {
+                console.error('WebSocket error:', error);
+                showError('Connection error. Please try again.');
+            };
+            
+            ws.onclose = () => {
+                console.log('WebSocket connection closed');
+                if (isListening) {
+                    stopRecording();
+                }
+            };
+        }
+
+        // Start recording
+        async function startRecording() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    audio: {
+                        channelCount: 1,
+                        sampleRate: 16000,
+                        sampleSize: 16
+                    }
+                });
+                
+                mediaRecorder = new MediaRecorder(stream, {
+                    mimeType: 'audio/webm;codecs=opus'
+                });
+
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0 && ws && ws.readyState === WebSocket.OPEN) {
+                        ws.send(event.data);
+                    }
+                };
+
+                mediaRecorder.start(250); // Send data every 250ms
+                isListening = true;
+                micButton.addClass('text-[var(--primary)]');
+            } catch (error) {
+                console.error('Error starting recording:', error);
+                showError('Failed to start recording. Please check your microphone permissions.');
+            }
+        }
+
+        // Stop recording
+        function stopRecording() {
+            if (mediaRecorder && isListening) {
+                mediaRecorder.stop();
+                mediaRecorder.stream.getTracks().forEach(track => track.stop());
+                isListening = false;
+                micButton.removeClass('text-[var(--primary)]');
+            }
+        }
+
+        // Initialize WebSocket on page load
+        initializeWebSocket();
+
+        // Handle microphone button click
+        micButton.on('click', async function() {
+            if (!ENABLE_SPEECH_RECOGNITION) {
+                showError('Speech recognition is currently disabled');
+                return;
+            }
+
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                showError('Connection not ready. Please refresh the page.');
+                return;
+            }
+
+            if (!isListening) {
+                await startRecording();
+            } else {
+                stopRecording();
+            }
+        });
+
+        // Cleanup on page unload
+        $(window).on('beforeunload', function() {
+            if (ws) {
+                ws.close();
+            }
+            if (mediaRecorder && isListening) {
+                stopRecording();
+            }
+        });
+    });
+</script>
+<script>
+    $(document).ready(function() {
+        // Load example queries from API
+        function loadExampleQueries() {
+            $.ajax({
+                url: '/recommendations/queries',
+                method: 'GET',
+                success: function(data) {
+                    const queriesContainer = $('#exampleQueries');
+                    queriesContainer.empty();
+                    
+                    data.queries.forEach(query => {
+                        queriesContainer.append(`
+                            <button class="example-query p-6 bg-white border-2 border-gray-200 rounded-xl hover:border-[var(--primary)] transition-all text-left hover:shadow-lg group transform hover:-translate-y-1" data-query="${query.query}">
+                                <div class="flex items-start">
+                                    <div class="text-[var(--primary)] text-3xl mr-4">${query.icon}</div>
+                                    <div>
+                                        <h3 class="font-medium text-xl mb-2 group-hover:text-[var(--primary)]">${query.title}</h3>
+                                        <p class="text-gray-600">${query.description}</p>
+                                    </div>
+                                </div>
+                            </button>
+                        `);
+                    });
+                },
+                error: function() {
+                    console.error('Failed to load example queries');
+                }
+            });
+        }
+
+        // Load example queries on page load
+        loadExampleQueries();
+
+        // Handle example query clicks
+        $(document).on('click', '.example-query', function() {
+            const query = $(this).data('query');
+            $('#query').val(query);
+            $('#searchForm').submit();
+        });
+
+        $('#searchForm').on('submit', function(e) {
+            e.preventDefault();
+            const query = $('#query').val();
+            
+            if (!query.trim()) return;
+            
+            // Start search task
+            $.ajax({
+                url: '/search',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ query }),
+                success: function(data) {
+                    if (data.task_id) {
+                        window.location.href = `/test/s/${data.task_id}`;
+                    } else {
+                        console.error('No task ID received');
+                    }
+                },
+                error: function() {
+                    console.error('Search request failed');
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

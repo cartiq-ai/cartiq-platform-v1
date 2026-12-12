@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-b from-white to-gray-50">
+    <div class="max-w-6xl mx-auto px-4 py-12">
+        <!-- Category Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold mb-4 bg-gradient-to-r from-[var(--primary)] to-[var(--primary-dark)] bg-clip-text text-transparent">
+                {{ category.name }}
+            </h1>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                {{ category.description }}
+            </p>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {% for product in products %}
+            <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1">
+                <div class="p-6">
+                    <img src="{{ product.image_url }}" alt="{{ product.name }}" class="w-full h-48 object-cover rounded-xl mb-4">
+                    <h3 class="text-xl font-semibold mb-2">{{ product.name }}</h3>
+                    <p class="text-gray-600 mb-4">{{ product.short_description }}</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-2xl font-bold text-[var(--primary)]">${{ product.price }}</span>
+                        <a href="/{{ product.slug }}/p/{{ product.virtual_id }}" 
+                           class="px-4 py-2 bg-[var(--primary)] text-white rounded-lg hover:bg-[var(--primary-dark)] transition-colors">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Subcategories Section -->
+        {% if subcategories %}
+        <div class="mt-16">
+            <h2 class="text-2xl font-semibold mb-6">Browse Subcategories</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {% for subcategory in subcategories %}
+                <a href="/{{ subcategory.slug }}/c/{{ subcategory.virtual_id }}" 
+                   class="p-4 bg-white rounded-xl shadow hover:shadow-lg transition-all text-center">
+                    <h3 class="font-medium text-[var(--primary)]">{{ subcategory.name }}</h3>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %} 

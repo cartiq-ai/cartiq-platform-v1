@@ -1,0 +1,185 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import TokenManager from '@/components/profile/TokenManager.vue';
+
+export const prerender = false;
+
+const API_URL = import.meta.env.API_URL || 'http://localhost:8000';
+const token = Astro.locals.token || '';
+
+let tasks: any[] = [];
+let settings: any = {};
+if (token) {
+  try {
+    const [tasksRes, settingsRes] = await Promise.all([
+      fetch(`${API_URL}/v1/tasks`, { headers: { Authorization: `Bearer ${token}` } }),
+      fetch(`${API_URL}/v1/users/settings`, { headers: { Authorization: `Bearer ${token}` } }),
+    ]);
+    if (tasksRes.ok) {
+      const d = await tasksRes.json();
+      tasks = d.data || d.items || d || [];
+    }
+    if (settingsRes.ok) {
+      settings = await settingsRes.json();
+    }
+  } catch {}
+}
+
+const user = Astro.locals.user;
+---
+
+<BaseLayout title="Profile - CartIQ" description="Manage your CartIQ account settings.">
+  <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-2xl font-bold text-gray-900 mb-6">Profile</h1>
+
+    <div class="card p-6 mb-6">
+      <div class="flex items-center space-x-4 mb-6">
+        <div class="h-16 w-16 bg-primary-100 rounded-full flex items-center justify-center">
+          <span class="text-primary-700 font-bold text-xl">
+            {user?.name?.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2) || 'U'}
+          </span>
+        </div>
+        <div>
+          <h2 class="text-xl font-semibold text-gray-900">{user?.name || 'Unknown'}</h2>
+          <p class="text-sm text-gray-500">{user?.email || ''}</p>
+          <p class="text-xs text-gray-400 mt-1">Member since {user?.created_at ? new Date(user.created_at).toLocaleDateString() : 'N/A'}</p>
+        </div>
+        <span class={`ml-auto text-xs px-2 py-1 rounded-full ${user?.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+          {user?.is_active ? 'Active' : 'Inactive'}
+        </span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-4 mb-6">
+        <div class="bg-gray-50 rounded-lg p-3 text-center">
+          <p class="text-lg font-bold text-gray-900">{tasks.length}</p>
+          <p class="text-xs text-gray-500">Total Searches</p>
+        </div>
+        <div class="bg-gray-50 rounded-lg p-3 text-center">
+          <p class="text-lg font-bold text-gray-900">{tasks.filter((t: any) => t.status === 'completed').length}</p>
+          <p class="text-xs text-gray-500">Completed</p>
+        </div>
+        <div class="bg-gray-50 rounded-lg p-3 text-center">
+          <p class="text-lg font-bold text-gray-900">{tasks.filter((t: any) => ['running', 'pending'].includes(t.status)).length}</p>
+          <p class="text-xs text-gray-500">Active</p>
+        </div>
+      </div>
+
+      <h3 class="font-semibold text-gray-900 mb-3">Preferences</h3>
+      <div id="prefs-form" class="space-y-3">
+        <label class="flex items-center justify-between">
+          <span class="text-sm text-gray-700">Dark Mode</span>
+          <input type="checkbox" id="dark_mode" class="rounded" {settings.dark_mode ? 'checked' : ''} />
+        </label>
+        <label class="flex items-center justify-between">
+          <span class="text-sm text-gray-700">Email Notifications</span>
+          <input type="checkbox" id="email_notifications" class="rounded" {settings.email_notifications ? 'checked' : ''} />
+        </label>
+        <label class="flex items-center justify-between">
+          <span class="text-sm text-gray-700">Search Suggestions</span>
+          <input type="checkbox" id="search_suggestions" class="rounded" {settings.search_suggestions ? 'checked' : ''} />
+        </label>
+        <label class="flex items-center justify-between">
+          <span class="text-sm text-gray-700">Save Search History</span>
+          <input type="checkbox" id="save_search_history" class="rounded" {settings.save_search_history ? 'checked' : ''} />
+        </label>
+        <button id="save-prefs" class="btn-primary text-sm mt-2">Save Preferences</button>
+      </div>
+    </div>
+
+    <div class="card p-6 mb-6">
+      <h3 class="font-semibold text-gray-900 mb-4">Account</h3>
+      <div class="text-sm text-gray-600 mb-4">
+        <p class="mb-1"><span class="font-medium">User ID:</span> <code class="bg-gray-100 px-1 py-0.5 rounded text-xs">{user?.id || 'N/A'}</code></p>
+        <p><span class="font-medium">Email:</span> {user?.email || 'N/A'}</p>
+      </div>
+      <button id="logout-btn" class="btn-secondary text-sm">Sign Out</button>
+    </div>
+
+    <TokenManager client:load />
+
+    <div class="card p-6 mt-6">
+      <h3 class="font-semibold text-gray-900 mb-4">Saved Items</h3>
+      <div id="saved-items" class="text-sm text-gray-500">Loading...</div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+  const token = document.cookie.match(/auth_token=([^;]+)/)?.[1] || '';
+
+  document.getElementById('logout-btn')?.addEventListener('click', () => {
+    document.cookie = 'auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+    window.location.href = '/login';
+  });
+
+  document.getElementById('save-prefs')?.addEventListener('click', async () => {
+    const prefs = {
+      locale: 'en-SG',
+      timezone: 'UTC',
+      dark_mode: (document.getElementById('dark_mode') as HTMLInputElement)?.checked || false,
+      email_notifications: (document.getElementById('email_notifications') as HTMLInputElement)?.checked || false,
+      search_suggestions: (document.getElementById('search_suggestions') as HTMLInputElement)?.checked || false,
+      save_search_history: (document.getElementById('save_search_history') as HTMLInputElement)?.checked || false,
+    };
+    try {
+      const res = await fetch(`${API_URL}/v1/users/settings`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(prefs),
+      });
+      const btn = document.getElementById('save-prefs');
+      if (res.ok && btn) {
+        btn.textContent = 'Saved!';
+        btn.classList.add('bg-green-600');
+        setTimeout(() => { btn.textContent = 'Save Preferences'; btn.classList.remove('bg-green-600'); }, 2000);
+      }
+    } catch {}
+  });
+
+  // Load saved items
+  (async () => {
+    try {
+      const res = await fetch(`${API_URL}/v1/users/saved-items?per_page=50`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const container = document.getElementById('saved-items');
+      if (!container) return;
+      if (res.ok) {
+        const data = await res.json();
+        const items = data.items || [];
+        if (items.length === 0) {
+          container.innerHTML = '<p class="text-gray-400 text-center py-4">No saved items yet. Save products from search results.</p>';
+        } else {
+          container.innerHTML = items.map((si: any) => {
+            const p = si.product || {};
+            return `
+              <div class="flex items-center gap-3 py-2 border-b border-gray-100 last:border-0">
+                ${p.image_url ? `<img src="${p.image_url}" alt="${p.name}" class="w-10 h-10 object-cover rounded" />` : ''}
+                <div class="flex-1 min-w-0">
+                  <a href="/products/${p.slug || ''}" class="text-sm font-medium text-gray-900 hover:text-primary-600 truncate block">${p.name || 'Product'}</a>
+                  ${p.price ? `<span class="text-xs text-primary-600">${p.currency || '$'}${p.price}</span>` : ''}
+                </div>
+                <button class="text-xs text-red-500 hover:text-red-700 remove-saved" data-id="${si.id}">Remove</button>
+              </div>
+            `;
+          }).join('');
+        }
+        // Wire remove buttons
+        container.querySelectorAll('.remove-saved').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = (btn as HTMLElement).dataset.id;
+            if (!id || !confirm('Remove this saved item?')) return;
+            const res = await fetch(`${API_URL}/v1/users/saved-items/${id}`, {
+              method: 'DELETE',
+              headers: { Authorization: `Bearer ${token}` },
+            });
+            if (res.ok) (btn as HTMLElement).closest('.flex')?.remove();
+          });
+        });
+      } else {
+        container.innerHTML = '<p class="text-gray-400 text-center py-4">Could not load saved items.</p>';
+      }
+    } catch {}
+  })();
+</script>

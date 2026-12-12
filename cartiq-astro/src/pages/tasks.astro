@@ -1,0 +1,70 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+export const prerender = false;
+
+const API_URL = import.meta.env.API_URL || 'http://localhost:8000';
+
+let tasks: any[] = [];
+if (Astro.locals.token) {
+  try {
+    const res = await fetch(`${API_URL}/v1/tasks`, {
+      headers: { Authorization: `Bearer ${Astro.locals.token}` },
+    });
+    if (res.ok) {
+      const data = await res.json();
+      tasks = data.data || data.items || data || [];
+    }
+  } catch {}
+}
+
+tasks.sort((a: any, b: any) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
+---
+
+<BaseLayout title="Tasks - CartIQ" description="View your search tasks and real-time progress.">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-2xl font-bold text-gray-900">Tasks</h1>
+      <a href="/search" class="btn-primary text-sm">New Search</a>
+    </div>
+
+    {tasks.length === 0 ? (
+      <div class="card p-12 text-center">
+        <p class="text-gray-500 text-lg mb-4">No tasks yet.</p>
+        <a href="/search" class="btn-primary">Start your first search</a>
+      </div>
+    ) : (
+      <div class="space-y-3">
+        {tasks.map((task: any) => (
+          <a href={`/tasks/${task.id}`} class="card p-4 block hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="font-medium text-gray-900 font-mono text-sm">{task.id?.slice(0, 12) || 'Unknown'}</p>
+                <p class="text-xs text-gray-500 mt-1">
+                  {task.created_at ? new Date(task.created_at).toLocaleString() : ''}
+                  {task.updated_at && ` · Updated ${new Date(task.updated_at).toLocaleString()}`}
+                </p>
+              </div>
+              <span class={`text-xs px-2 py-1 rounded-full ${
+                task.status === 'completed' ? 'bg-green-100 text-green-700' :
+                task.status === 'failed' ? 'bg-red-100 text-red-700' :
+                task.status === 'running' ? 'bg-blue-100 text-blue-700' :
+                'bg-gray-100 text-gray-600'
+              }`}>
+                {task.status || 'unknown'}
+              </span>
+            </div>
+            {task.status === 'running' && (
+              <div class="mt-2 w-full bg-gray-200 rounded-full h-1.5">
+                <div class="bg-primary-600 h-1.5 rounded-full animate-pulse w-2/3"></div>
+              </div>
+            )}
+            {task.error && (
+              <div class="mt-2 text-sm text-red-600 bg-red-50 rounded p-2">{task.error}</div>
+            )}
+          </a>
+        ))}
+      </div>
+    )}
+  </div>
+</BaseLayout>

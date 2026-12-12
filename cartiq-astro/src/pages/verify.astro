@@ -1,0 +1,53 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const token = Astro.url.searchParams.get('token');
+---
+
+<BaseLayout title="Verify - CartIQ" description="Verify your magic link to sign in to CartIQ.">
+  <div class="max-w-md mx-auto px-4 py-16">
+    <div class="card p-8 text-center">
+      {
+        !token ? (
+          <>
+            <h1 class="text-2xl font-bold text-gray-900 mb-4">Invalid Magic Link</h1>
+            <p class="text-gray-600 mb-6">This link appears to be invalid or missing a token.</p>
+            <a href="/login" class="btn-primary">Request a new link</a>
+          </>
+        ) : (
+          <>
+            <h1 class="text-2xl font-bold text-gray-900 mb-4">Verifying...</h1>
+            <div class="flex justify-center mb-4">
+              <div class="loading-spinner h-8 w-8"></div>
+            </div>
+            <p class="text-gray-600">Please wait while we verify your magic link.</p>
+            <div id="verify-result" class="mt-4"></div>
+            <a href="/login" class="mt-6 inline-block text-sm text-primary-600 hover:text-primary-700">Back to login</a>
+          </>
+        )
+      }
+    </div>
+  </div>
+</BaseLayout>
+
+{token && (
+  <script>
+    import { useAuthStore } from '@/stores/auth';
+    import { pinia } from '@/pages/_app';
+
+    const auth = useAuthStore(pinia);
+    const resultDiv = document.getElementById('verify-result')!;
+
+    (async () => {
+      const success = await auth.verifyMagicLink('{token}');
+
+      if (success) {
+        resultDiv.innerHTML = '<div class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg">Successfully signed in! Redirecting...</div>';
+        const redirect = new URLSearchParams(window.location.search).get('redirect') || '/dashboard';
+        setTimeout(() => { window.location.href = redirect; }, 1500);
+      } else {
+        resultDiv.innerHTML = `<div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">${auth.error || 'Invalid or expired magic link'}</div>`;
+      }
+    })();
+  </script>
+)}

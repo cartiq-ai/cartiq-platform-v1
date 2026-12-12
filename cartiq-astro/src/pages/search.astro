@@ -1,0 +1,230 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+export const prerender = false;
+
+const API_URL = import.meta.env.API_URL || 'http://localhost:8000';
+
+let searchHistory: any[] = [];
+if (Astro.locals.token) {
+  try {
+    const res = await fetch(`${API_URL}/v1/search/history`, {
+      headers: { Authorization: `Bearer ${Astro.locals.token}` },
+    });
+    if (res.ok) {
+      const data = await res.json();
+      searchHistory = data.searches || data.data || [];
+    }
+  } catch {}
+}
+---
+
+<BaseLayout title="Search - CartIQ" description="Search for products using AI-powered natural language queries.">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-2xl font-bold text-gray-900 mb-6">Search Products</h1>
+
+    <div id="search-app" class="card p-6">
+      <form id="search-form" class="flex gap-3 mb-4">
+        <input
+          type="text"
+          id="query"
+          placeholder="Try: best running shoes under $100"
+          class="input-field flex-1"
+          required
+        />
+        <button type="submit" class="btn-primary" id="search-btn">Search</button>
+      </form>
+
+      {searchHistory.length > 0 && (
+        <div id="search-history" class="mb-4">
+          <p class="text-xs font-medium text-gray-500 mb-2">Recent Searches</p>
+          <div class="flex flex-wrap gap-2">
+            {searchHistory.slice(0, 5).map((h: any) => (
+              <button
+                class="text-xs px-3 py-1 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors search-chip"
+                data-query={h.query}
+              >
+                {h.query}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div id="results-area" class="mt-6 hidden">
+        <div id="loading-indicator" class="text-center py-8 hidden">
+          <div class="loading-spinner h-8 w-8 mx-auto mb-3"></div>
+          <p class="text-gray-600" id="loading-text">Searching for products...</p>
+        </div>
+        <div id="agent-progress" class="mb-4 hidden">
+          <div class="bg-blue-50 border border-blue-200 rounded-lg p-3">
+            <p class="text-xs font-medium text-blue-800 mb-1">Agent working...</p>
+            <div id="agent-steps" class="text-xs text-blue-700 space-y-1"></div>
+          </div>
+        </div>
+        <div id="results-list" class="space-y-4"></div>
+      </div>
+
+      <div id="tips-card" class="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <h4 class="font-medium text-blue-800 mb-2">Search Tips</h4>
+        <ul class="text-sm text-blue-700 space-y-1">
+          <li>Be specific: "wireless noise-cancelling headphones" works better than "headphones"</li>
+          <li>Include a budget: "gaming laptop under $1500"</li>
+          <li>Mention features: "4K monitor with USB-C for MacBook"</li>
+          <li>Use natural language — just describe what you need</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+
+  const form = document.getElementById('search-form') as HTMLFormElement;
+  const queryInput = document.getElementById('query') as HTMLInputElement;
+  const searchBtn = document.getElementById('search-btn') as HTMLButtonElement;
+  const resultsArea = document.getElementById('results-area') as HTMLDivElement;
+  const loadingIndicator = document.getElementById('loading-indicator') as HTMLDivElement;
+  const loadingText = document.getElementById('loading-text') as HTMLParagraphElement;
+  const resultsList = document.getElementById('results-list') as HTMLDivElement;
+  const tipsCard = document.getElementById('tips-card') as HTMLDivElement;
+  const agentProgress = document.getElementById('agent-progress') as HTMLDivElement;
+  const agentSteps = document.getElementById('agent-steps') as HTMLDivElement;
+
+  document.querySelectorAll('.search-chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const q = (btn as HTMLElement).dataset.query;
+      if (q) {
+        queryInput.value = q;
+        form.dispatchEvent(new Event('submit'));
+      }
+    });
+  });
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const q = urlParams.get('q');
+  if (q) {
+    queryInput.value = q;
+    setTimeout(() => form.dispatchEvent(new Event('submit')), 100);
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const query = queryInput.value.trim();
+    if (!query) return;
+
+    searchBtn.disabled = true;
+    searchBtn.textContent = 'Searching...';
+    resultsArea.classList.remove('hidden');
+    loadingIndicator.classList.remove('hidden');
+    agentProgress.classList.remove('hidden');
+    resultsList.innerHTML = '';
+    agentSteps.innerHTML = '<p>Starting agent search...</p>';
+    tipsCard.classList.add('hidden');
+
+    try {
+      const res = await fetch(`${API_URL}/v1/search`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query }),
+        credentials: 'include',
+      });
+      const data = await res.json();
+
+      const taskId = data.task_id;
+      if (taskId) {
+        loadingText.textContent = 'Agent is searching...';
+        loadingIndicator.classList.remove('hidden');
+        resultsList.innerHTML = '';
+
+        const streamUrl = `${API_URL}/agent/${taskId}/stream`;
+        const es = new EventSource(streamUrl);
+
+        let fullText = '';
+
+        es.onmessage = (event) => {
+          try {
+            const msg = JSON.parse(event.data);
+            if (msg.type === 'progress' && msg.text) {
+              fullText += msg.text;
+              agentSteps.innerHTML = `<p>${fullText.slice(-200).replace(/\n/g, '<br>')}</p>`;
+              agentSteps.scrollTop = agentSteps.scrollHeight;
+            } else if (msg.type === 'started') {
+              agentSteps.innerHTML = '<p>Agent started analyzing your query...</p>' + agentSteps.innerHTML;
+            } else if (msg.type === 'complete') {
+              loadingIndicator.classList.add('hidden');
+              agentProgress.classList.add('hidden');
+              es.close();
+              displayResults(msg.result || fullText);
+            } else if (msg.type === 'error') {
+              loadingIndicator.classList.add('hidden');
+              agentProgress.classList.add('hidden');
+              resultsList.innerHTML = '<p class="text-red-600 text-center py-4">Search failed. Please try again.</p>';
+              es.close();
+            }
+          } catch {}
+        };
+
+        es.onerror = () => {
+          loadingIndicator.classList.add('hidden');
+          agentProgress.classList.add('hidden');
+          if (fullText) {
+            displayResults(fullText);
+          } else {
+            resultsList.innerHTML = '<p class="text-red-600 text-center py-4">Connection lost. Please try again.</p>';
+          }
+          es.close();
+        };
+
+        setTimeout(() => {
+          if (es.readyState === EventSource.OPEN) {
+            loadingIndicator.classList.add('hidden');
+            agentProgress.classList.add('hidden');
+            if (!fullText) resultsList.innerHTML = '<p class="text-gray-500 text-center py-4">Agent is still working... check Tasks for results.</p>';
+            es.close();
+          }
+        }, 60000);
+      } else {
+        loadingIndicator.classList.add('hidden');
+        agentProgress.classList.add('hidden');
+        const results = data.data || data.results || data.products || [];
+        if (results.length === 0) {
+          resultsList.innerHTML = '<p class="text-gray-500 text-center py-8">No results found. Try a different query.</p>';
+        } else {
+          renderResults(results);
+        }
+      }
+    } catch (err) {
+      loadingIndicator.classList.add('hidden');
+      agentProgress.classList.add('hidden');
+      resultsList.innerHTML = '<p class="text-red-600 text-center py-4">Search failed. Please try again.</p>';
+    } finally {
+      searchBtn.disabled = false;
+      searchBtn.textContent = 'Search';
+    }
+  });
+
+  function displayResults(text: string) {
+    const lines = text.split('\n').filter(l => l.trim());
+    if (lines.length > 0) {
+      resultsList.innerHTML = `<div class="prose prose-sm max-w-none"><pre class="text-sm text-gray-700 whitespace-pre-wrap font-sans bg-gray-50 p-4 rounded-lg">${text}</pre></div>`;
+    }
+  }
+
+  function renderResults(results: any[]) {
+    resultsList.innerHTML = results.map((r: any) => `
+      <div class="border border-gray-200 rounded-lg p-4 hover:shadow-sm transition-shadow">
+        <div class="flex justify-between items-start">
+          <a href="${r.url || '#'}" target="_blank" rel="noopener" class="text-primary-600 font-medium hover:underline">
+            ${r.title || r.name || 'View Product'}
+            <svg class="w-4 h-4 inline ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          </a>
+          ${r.relevance_score ? `<span class="text-sm text-yellow-600 flex items-center"><svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>${Math.round(r.relevance_score * 100)}%</span>` : ''}
+        </div>
+        ${r.description ? `<p class="text-sm text-gray-600 mt-2 line-clamp-2">${r.description}</p>` : ''}
+        ${r.price ? `<p class="text-sm font-medium mt-2">${r.currency || '$'}${r.price}</p>` : ''}
+      </div>
+    `).join('');
+  }
+</script>

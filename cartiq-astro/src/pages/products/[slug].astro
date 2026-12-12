@@ -1,0 +1,124 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const API_URL = import.meta.env.API_URL || 'http://localhost:8000';
+
+export async function getStaticPaths() {
+  try {
+    const res = await fetch(`${API_URL}/v1/sitemap/dynamic-urls`);
+    if (res.ok) {
+      const data = await res.json();
+      const products = data.products || [];
+      return products.map((p: any) => ({
+        params: { slug: p.slug },
+        props: { product: p },
+      }));
+    }
+  } catch {}
+  return [];
+}
+
+const { product } = Astro.props;
+const title = product?.name ? `${product.name} - CartIQ` : 'Product - CartIQ';
+const description = product?.description || 'View product details on CartIQ.';
+---
+
+<BaseLayout title={title} description={description} image={product?.image_url}>
+  {!product ? (
+    <div class="max-w-4xl mx-auto px-4 py-16 text-center">
+      <h1 class="text-2xl font-bold text-gray-900">Product not found</h1>
+      <a href="/" class="text-primary-600 mt-4 inline-block">Back to home</a>
+    </div>
+  ) : (
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <nav class="text-sm text-gray-500 mb-6">
+        <a href="/" class="hover:text-primary-600">Home</a>
+        <span class="mx-2">/</span>
+        {product.category && <><a href={`/categories/${product.category.toLowerCase().replace(/\s+/g, '-')}`} class="hover:text-primary-600">{product.category}</a><span class="mx-2">/</span></>}
+        <span class="text-gray-900">{product.name}</span>
+      </nav>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div>
+          {product.image_url ? (
+            <img src={product.image_url} alt={product.name} class="w-full rounded-lg border border-gray-200" />
+          ) : (
+            <div class="w-full h-64 bg-gray-100 rounded-lg flex items-center justify-center text-gray-400">No image</div>
+          )}
+        </div>
+
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900 mb-2">{product.name}</h1>
+          {product.brand && <p class="text-sm text-gray-500 mb-4">By {product.brand}</p>}
+
+          {product.price && (
+            <p class="text-3xl font-bold text-primary-600 mb-4">
+              {product.currency || '$'}{product.price}
+            </p>
+          )}
+
+          {product.rating && (
+            <div class="flex items-center mb-4">
+              <div class="flex text-yellow-400">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <svg class={`w-5 h-5 ${i < Math.round(product.rating) ? 'text-yellow-400' : 'text-gray-300'}`} fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                ))}
+              </div>
+              <span class="text-sm text-gray-500 ml-2">{product.rating} ({product.reviews_count || 0} reviews)</span>
+            </div>
+          )}
+
+          {product.description && <p class="text-gray-700 mb-6">{product.description}</p>}
+
+          {product.url && (
+            <a href={product.url} target="_blank" rel="noopener" class="btn-primary inline-block">
+              View Product &rarr;
+            </a>
+          )}
+
+          {product.availability !== undefined && (
+            <p class={`text-sm mt-3 ${product.availability ? 'text-green-600' : 'text-red-600'}`}>
+              {product.availability ? 'In Stock' : 'Out of Stock'}
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  )}
+
+  {product && (
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: product.name,
+      description: product.description,
+      image: product.image_url,
+      brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined,
+      offers: product.price ? {
+        '@type': 'Offer',
+        price: product.price,
+        priceCurrency: product.currency || 'USD',
+        availability: product.availability ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      } : undefined,
+      aggregateRating: product.rating ? {
+        '@type': 'AggregateRating',
+        ratingValue: product.rating,
+        reviewCount: product.reviews_count || 0,
+      } : undefined,
+    })} />
+  )}
+
+  {product && (
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).toString() },
+        ...(product.category ? [{ '@type': 'ListItem', position: 2, name: product.category, item: new URL(`/categories/${product.category.toLowerCase().replace(/\s+/g, '-')}`, Astro.site).toString() }] : []),
+        { '@type': 'ListItem', position: product.category ? 3 : 2, name: product.name },
+      ],
+    })} />
+  )}
+</BaseLayout>

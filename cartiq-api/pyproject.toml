@@ -1,0 +1,46 @@
+[tool.poetry]
+name = "cartiq-api"
+version = "0.1.0"
+description = ""
+authors = ["CartIQ <oss@cartiq.net>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.12"
+fastapi = "^0.115.12"
+aiohttp = "^3.11.16"
+python-dotenv = "^1.1.0"
+uvicorn = "^0.34.1"
+gunicorn = "^23.0.0"
+pynng = "^0.8.0"
+jinja2 = "^3.1.6"
+asyncpg = "^0.30.0"
+psycopg2-binary = "^2.9.10"
+redis = "^5.0.1"
+sqlalchemy = "^2.0.41"
+aiosqlite = "^0.21.0"
+python-jose = "^3.4.0"
+greenlet = "^3.2.2"
+python-multipart = "^0.0.20"
+numpy = "^2.2.6"
+flake8 = "^7.2.0"
+black = "^25.1.0"
+pygount = "^3.1.0"
+aiofiles = "^24.1.0"
+alembic = "^1.16.1"
+sentry-sdk = {extras = ["fastapi"], version = "^2.30.0"}
+aiosmtplib = "^4.0.1"
+pyaml = "^25.7.0"
+jsonschema = "^4.25.0"
+claude-agent-sdk = "^0.2.87"
+httpx = "^0.28.1"
+mcp = "^1.27.1"
+cartiq-core = {path = "../cartiq-core", develop = true}
+cartiq-agent = {path = "../cartiq-agent", develop = true}
+email-validator = "^2.3.0"
+
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+fastworker = "^0.3.0"

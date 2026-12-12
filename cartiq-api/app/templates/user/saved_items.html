@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Saved Items - cartIQ{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-[var(--primary)]">Saved Items</h1>
+        <p class="text-[var(--text-light)] mt-2">Your collection of saved items and their associated searches</p>
+    </div>
+
+    {% if request.query_params.get('success') %}
+    <div class="mb-6 p-4 bg-green-100 border border-green-400 text-green-700 rounded">
+        <p>Item successfully deleted!</p>
+    </div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% if saved_items %}
+            {% for saved_item in saved_items %}
+            <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+                <div class="relative">
+                    <img src="{{ saved_item.product.image_url }}" alt="{{ saved_item.product.title }}" class="w-full h-64 object-cover">
+                    <div class="absolute top-0 left-0 right-0 bg-gradient-to-b from-black/50 to-transparent p-4">
+                        <p class="text-white text-sm">Search: "{{ saved_item.search.query }}"</p>
+                    </div>
+                    <form action="/user/saved-items/{{ saved_item.id }}/delete" method="POST" class="absolute top-4 right-4">
+                        <button type="submit" class="text-white hover:text-red-500 transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+                <div class="p-4">
+                    <h3 class="font-semibold text-lg mb-2">{{ saved_item.product.title }}</h3>
+                    <p class="text-[var(--text-light)] mb-4">{{ saved_item.product.description }}</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-lg font-bold text-[var(--primary)]">{{ saved_item.product.price }}</span>
+                        <a href="{{ saved_item.product.url }}" target="_blank" class="text-[var(--primary)] hover:text-[var(--primary-dark)]">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-span-full bg-white rounded-lg shadow-sm p-6 text-center">
+                <p class="text-[var(--text-light)]">No saved items yet</p>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if total_pages > 1 %}
+    <div class="mt-8 flex justify-center">
+        <nav class="flex items-center space-x-2">
+            {% if current_page > 1 %}
+            <a href="?page={{ current_page - 1 }}" class="px-3 py-2 rounded-md bg-white text-[var(--primary)] hover:bg-gray-50">
+                Previous
+            </a>
+            {% endif %}
+            
+            {% for page_num in range(1, total_pages + 1) %}
+                {% if page_num == current_page %}
+                <span class="px-3 py-2 rounded-md bg-[var(--primary)] text-white">
+                    {{ page_num }}
+                </span>
+                {% else %}
+                <a href="?page={{ page_num }}" class="px-3 py-2 rounded-md bg-white text-[var(--primary)] hover:bg-gray-50">
+                    {{ page_num }}
+                </a>
+                {% endif %}
+            {% endfor %}
+            
+            {% if current_page < total_pages %}
+            <a href="?page={{ current_page + 1 }}" class="px-3 py-2 rounded-md bg-white text-[var(--primary)] hover:bg-gray-50">
+                Next
+            </a>
+            {% endif %}
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %} 

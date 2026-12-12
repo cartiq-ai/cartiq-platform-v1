@@ -1,0 +1,1 @@
+from cartiq_core.models.recommendation import Recommendation

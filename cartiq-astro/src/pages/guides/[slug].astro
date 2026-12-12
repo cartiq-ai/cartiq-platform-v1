@@ -1,0 +1,62 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const guides = await getCollection('landings');
+  return guides.map((g) => ({
+    params: { slug: g.slug },
+    props: { guide: g },
+  }));
+}
+
+const { guide } = Astro.props;
+const { Content } = await guide.render();
+---
+
+<BaseLayout
+  title={`${guide.data.title} - CartIQ Guides`}
+  description={guide.data.description}
+>
+  <article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <header class="mb-8">
+      <nav class="text-sm text-gray-500 mb-4">
+        <a href="/" class="hover:text-primary-600">Home</a>
+        <span class="mx-2">/</span>
+        <span class="text-gray-900">{guide.data.title}</span>
+      </nav>
+      <h1 class="text-4xl font-bold text-gray-900 mb-4">{guide.data.title}</h1>
+      <p class="text-lg text-gray-600">{guide.data.description}</p>
+      <div class="flex flex-wrap gap-2 mt-4">
+        {guide.data.target_keywords.map((kw: string) => (
+          <span class="text-xs bg-primary-50 text-primary-700 px-2 py-1 rounded-full">{kw}</span>
+        ))}
+      </div>
+      <p class="text-xs text-gray-400 mt-4">
+        Published {new Date(guide.data.published_at).toLocaleDateString()}
+        {guide.data.updated_at && ` · Updated ${new Date(guide.data.updated_at).toLocaleDateString()}`}
+      </p>
+    </header>
+
+    <div class="prose prose-lg max-w-none">
+      <Content />
+    </div>
+
+    <div class="mt-12 p-6 bg-primary-50 rounded-xl text-center">
+      <h2 class="text-xl font-bold text-gray-900 mb-2">Ready to find your perfect product?</h2>
+      <p class="text-gray-600 mb-4">Use CartIQ's AI search to compare products across stores.</p>
+      <a href="/search" class="btn-primary">Start Searching</a>
+    </div>
+  </article>
+
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: guide.data.title,
+    description: guide.data.description,
+    datePublished: guide.data.published_at.toISOString(),
+    dateModified: guide.data.updated_at?.toISOString(),
+    author: { '@type': 'Organization', name: 'CartIQ' },
+    publisher: { '@type': 'Organization', name: 'CartIQ' },
+  })} />
+</BaseLayout>

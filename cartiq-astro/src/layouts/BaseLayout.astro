@@ -1,0 +1,52 @@
+---
+import NavBar from '@/components/layout/NavBar.vue';
+import Notifications from '@/components/Notifications.vue';
+import RealtimeStatus from '@/components/RealtimeStatus.vue';
+import RealtimeBoot from '@/components/RealtimeBoot.vue';
+const { title, description, image } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title || 'CartIQ - Smart Shopping Assistant'}</title>
+    <meta name="description" content={description || 'AI-powered shopping search that finds the best products across the web.'} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
+
+    <meta property="og:title" content={title || 'CartIQ - Smart Shopping Assistant'} />
+    <meta property="og:description" content={description || 'AI-powered shopping search that finds the best products across the web.'} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    {image && <meta property="og:image" content={image} />}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title || 'CartIQ'} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: 'CartIQ',
+      url: canonical.toString(),
+      applicationCategory: 'ShoppingApplication',
+      operatingSystem: 'Web',
+      description: description || 'AI-powered shopping search',
+    })} />
+  </head>
+  <body>
+    <NavBar client:load />
+    <main class="pt-16">
+      <slot />
+    </main>
+    <Notifications client:load />
+    <RealtimeStatus client:load />
+    <RealtimeBoot client:load />
+  </body>
+</html>
