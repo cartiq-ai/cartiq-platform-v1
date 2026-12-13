@@ -3,8 +3,8 @@
 > **This repository is archived and no longer maintained.** It is the first CartIQ platform: a
 > Python crawler, search API, MCP server and Vue/Astro front ends over one Postgres database.
 > It has been superseded by the hosted CartIQ market API. Its front end and agent live on in
-> [`cartiq-ai/ui`](https://github.com/cartiq-ai/ui) and [`cartiq-ai/skills`](https://github.com/cartiq-ai/skills),
-> and the crawler in [`cartiq-ai/crawler`](https://github.com/cartiq-ai/crawler).
+> [`cartiq-ai/cartiq-ui`](https://github.com/cartiq-ai/cartiq-ui) and [`cartiq-ai/cartiq-skills`](https://github.com/cartiq-ai/cartiq-skills),
+> and the crawler in [`cartiq-ai/cartiq-crawler`](https://github.com/cartiq-ai/cartiq-crawler).
 > Published as a single snapshot for reference.
 
 
